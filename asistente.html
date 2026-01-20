@@ -3,43 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asistente de Cata</title>
+    <title>Espacio de Cata</title>
     <style>
         :root {
-            --primary: #6a4c93; /* Violeta místico */
+            --primary: #6a4c93;
             --secondary: #1982c4;
             --accent: #8ac926;
             --bg: #f3f4f6;
             --card: #ffffff;
+            --text: #333;
         }
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--bg);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
             margin: 0;
             padding: 20px;
-            color: #333;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
         }
 
-        .container {
+        .main-wrapper {
+            width: 100%;
+            max-width: 1000px;
             background-color: var(--card);
             border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            max-width: 500px;
-            width: 100%;
-            padding: 40px;
-            text-align: center;
-            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
         }
 
-        h1 { color: var(--primary); margin-bottom: 10px; }
+        /* --- NAVEGACIÓN (PESTAÑAS) --- */
+        .tabs {
+            display: flex;
+            background-color: #eee;
+        }
         
-        p.subtitle { color: #666; font-size: 1.1em; margin-bottom: 30px; }
+        .tab-btn {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            background: none;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 4px solid transparent;
+        }
 
+        .tab-btn:hover { background-color: #e0e0e0; }
+        
+        .tab-btn.active {
+            color: var(--primary);
+            background-color: white;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        /* --- CONTENIDO DE LAS PESTAÑAS --- */
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .tab-content.active { display: block; }
+
+        /* --- ESTILOS DE LA PESTAÑA ASISTENTE (MOOD) --- */
+        .mood-container { text-align: center; max-width: 600px; margin: 0 auto; }
+        
         .emotion-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -47,138 +82,276 @@
             margin-bottom: 20px;
         }
 
-        button {
+        .btn-mood {
             border: none;
             padding: 15px;
             border-radius: 12px;
             font-size: 1em;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
             font-weight: 600;
             color: white;
+            transition: transform 0.2s;
+        }
+        .btn-mood:hover { transform: translateY(-3px); }
+
+        /* --- ESTILOS DEL PLANIFICADOR (EXCEL) --- */
+        .planner-container { overflow-x: auto; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px; /* Asegura que no se aplaste en celular */
         }
 
-        button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
-
-        .btn-energy { background-color: #ff595e; } 
-        .btn-creative { background-color: #ffca3a; color: #333; }
-        .btn-overwhelmed { background-color: #1982c4; } 
-        .btn-tired { background-color: #8ac926; } 
-
-        #result-area {
-            display: none;
-            margin-top: 30px;
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
             text-align: left;
-            border-top: 2px dashed #eee;
-            padding-top: 20px;
-            animation: fadeIn 0.5s ease;
+            vertical-align: top;
         }
 
+        th {
+            background-color: var(--primary);
+            color: white;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        /* Celdas Editables */
+        td[contenteditable="true"] {
+            background-color: #fafafa;
+            transition: background 0.3s;
+            min-height: 60px;
+            cursor: text;
+        }
+
+        td[contenteditable="true"]:hover { background-color: #f0f7ff; }
+        td[contenteditable="true"]:focus { 
+            background-color: white; 
+            outline: 2px solid var(--secondary);
+            border-radius: 4px;
+        }
+
+        .row-header {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: var(--primary);
+            width: 100px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .save-indicator {
+            text-align: right;
+            color: #8ac926;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: none; /* Se muestra al guardar */
+        }
+
+        /* --- PLAN CARDS (RESULTADOS MOOD) --- */
         .plan-card {
             background: #f9f9f9;
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 15px;
             border-left: 5px solid var(--primary);
+            text-align: left;
         }
 
-        .plan-title {
-            font-weight: bold;
-            color: var(--primary);
-            display: block;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            font-size: 0.85em;
-        }
-
-        .refresh-btn {
-            background-color: transparent;
-            color: #999;
-            margin-top: 20px;
-            font-size: 0.9em;
-        }
-        
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; } to { opacity: 1; }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <h1>¡Hola, Cata! 👋</h1>
-        <p class="subtitle">Organicemos tu día según tu energía.</p>
-        
-        <h3>¿Cómo te sientes hoy?</h3>
-        
-        <div class="emotion-grid">
-            <button class="btn-energy" onclick="mostrarPlan('energia')">🔥 A tope / Ejecutiva</button>
-            <button class="btn-creative" onclick="mostrarPlan('creativa')">🎨 Inspirada / Creativa</button>
-            <button class="btn-overwhelmed" onclick="mostrarPlan('agobiada')">🤯 Un poco agobiada</button>
-            <button class="btn-tired" onclick="mostrarPlan('cansada')">🍃 Necesito recargar</button>
-        </div>
+<div class="main-wrapper">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('mood')">🤖 Asistente Diario</button>
+        <button class="tab-btn" onclick="switchTab('planner')">📅 Planificador Semanal</button>
+    </div>
 
-        <div id="result-area">
-            <p id="mood-message" style="text-align: center; font-style: italic; color: #666; margin-bottom: 20px;"></p>
+    <div id="tab-mood" class="tab-content active">
+        <div class="mood-container">
+            <h1 style="color: var(--primary);">¡Hola, Cata! 👋</h1>
+            <p style="color: #666;">¿Cómo sientes tu energía el día de hoy?</p>
 
-            <div class="plan-card" style="border-left-color: #ff595e;">
-                <span class="plan-title">⭐ TU PRIORIDAD DE HOY</span>
-                <div id="priority-task"></div>
+            <div class="emotion-grid">
+                <button class="btn-mood" style="background:#ff595e;" onclick="mostrarPlan('energia')">🔥 A tope / Ejecutiva</button>
+                <button class="btn-mood" style="background:#ffca3a; color:#333;" onclick="mostrarPlan('creativa')">🎨 Creativa / Inspirada</button>
+                <button class="btn-mood" style="background:#1982c4;" onclick="mostrarPlan('agobiada')">🤯 Un poco agobiada</button>
+                <button class="btn-mood" style="background:#8ac926;" onclick="mostrarPlan('cansada')">🍃 Necesito recargar</button>
             </div>
 
-            <div class="plan-card" style="border-left-color: #1982c4;">
-                <span class="plan-title">📋 SI QUEDA TIEMPO</span>
-                <div id="secondary-tasks"></div>
+            <div id="result-area" style="display:none; margin-top:30px;">
+                <p id="mood-message" style="font-style: italic; color: #555;"></p>
+                <div class="plan-card" style="border-left-color: #ff595e;">
+                    <strong>⭐ PRIORIDAD:</strong> <span id="priority-task"></span>
+                </div>
+                <div class="plan-card" style="border-left-color: #1982c4;">
+                    <strong>📋 TAREAS SECUNDARIAS:</strong> <div id="secondary-tasks"></div>
+                </div>
+                <button onclick="location.reload()" style="background:transparent; border:1px solid #ccc; color:#666; padding:10px; border-radius:5px; margin-top:10px; cursor:pointer;">🔄 Reiniciar</button>
             </div>
-
-            <div class="plan-card" style="border-left-color: #8ac926;">
-                <span class="plan-title">🧘 NOTA DE AUTOCUIDADO</span>
-                <div id="self-care"></div>
-            </div>
-
-            <button class="refresh-btn" onclick="location.reload()">🔄 Empezar de nuevo</button>
         </div>
     </div>
 
-    <script>
-        const planes = {
-            energia: {
-                mensaje: "¡Aprovechemos esa energía para sacar pendientes pesados!",
-                prioridad: "Resolver ese tema administrativo/legal pendiente.",
-                secundarias: "<ul><li>Responder correos y mensajes.</li><li>Organizar inventarios.</li><li>Hacer llamadas importantes.</li></ul>",
-                cuidado: "Recuerda hidratarte mientras trabajas."
-            },
-            creativa: {
-                mensaje: "¡La musa está aquí! Día de producción.",
-                prioridad: "Bloque creativo sin interrupciones (2 horas).",
-                secundarias: "<ul><li>Dibujar/Escribir nuevas ideas.</li><li>Buscar referencias visuales.</li><li>Probar cosas nuevas en el taller.</li></ul>",
-                cuidado: "Pon tu música favorita y bloquea el mundo exterior."
-            },
-            agobiada: {
-                mensaje: "Respira. Vamos a simplificar el día.",
-                prioridad: "Elige SOLO UNA cosa urgente y olvida el resto.",
-                secundarias: "<ul><li>Ordenar solo tu escritorio.</li><li>Delegar lo que se pueda.</li><li>Hacer lista para mañana.</li></ul>",
-                cuidado: "Sal a caminar 10 minutos y mira el cielo."
-            },
-            cansada: {
-                mensaje: "Tu cuerpo manda. Hoy vamos en modo ahorro de energía.",
-                prioridad: "Mantenimiento mínimo: solo emergencias.",
-                secundarias: "<ul><li>Tareas mecánicas y sencillas.</li><li>Leer o investigar sin presión.</li><li>Planificar la semana.</li></ul>",
-                cuidado: "Hoy se vale cerrar temprano y descansar."
-            }
-        };
+    <div id="tab-planner" class="tab-content">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="color: var(--primary); margin:0;">Mi Mapa Semanal</h2>
+            <div id="save-msg" class="save-indicator">💾 Cambios guardados automáticamente</div>
+        </div>
+        <p style="color:#666; font-size:0.9em; margin-bottom:20px;">
+            Escribe directamente en las casillas. Todo se guardará en este navegador.
+        </p>
+        
+        <div class="planner-container">
+            <table id="weekly-table">
+                <thead>
+                    <tr>
+                        <th style="background:#fff;"></th> <th>LUNES</th>
+                        <th>MARTES</th>
+                        <th>MIÉRCOLES</th>
+                        <th>JUEVES</th>
+                        <th>VIERNES</th>
+                        <th>SÁBADO</th>
+                        <th>DOMINGO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="row-header">🌅<br>MAÑANA</td>
+                        <td contenteditable="true" id="cell-0-0"></td>
+                        <td contenteditable="true" id="cell-0-1"></td>
+                        <td contenteditable="true" id="cell-0-2"></td>
+                        <td contenteditable="true" id="cell-0-3"></td>
+                        <td contenteditable="true" id="cell-0-4"></td>
+                        <td contenteditable="true" id="cell-0-5"></td>
+                        <td contenteditable="true" id="cell-0-6"></td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">☀️<br>TARDE</td>
+                        <td contenteditable="true" id="cell-1-0"></td>
+                        <td contenteditable="true" id="cell-1-1"></td>
+                        <td contenteditable="true" id="cell-1-2"></td>
+                        <td contenteditable="true" id="cell-1-3"></td>
+                        <td contenteditable="true" id="cell-1-4"></td>
+                        <td contenteditable="true" id="cell-1-5"></td>
+                        <td contenteditable="true" id="cell-1-6"></td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">🌙<br>NOCHE</td>
+                        <td contenteditable="true" id="cell-2-0"></td>
+                        <td contenteditable="true" id="cell-2-1"></td>
+                        <td contenteditable="true" id="cell-2-2"></td>
+                        <td contenteditable="true" id="cell-2-3"></td>
+                        <td contenteditable="true" id="cell-2-4"></td>
+                        <td contenteditable="true" id="cell-2-5"></td>
+                        <td contenteditable="true" id="cell-2-6"></td>
+                    </tr>
+                    <tr>
+                        <td class="row-header">⭐<br>PRIORIDAD</td>
+                        <td contenteditable="true" id="cell-3-0" style="background:#fff8e1;"></td>
+                        <td contenteditable="true" id="cell-3-1" style="background:#fff8e1;"></td>
+                        <td contenteditable="true" id="cell-3-2" style="background:#fff8e1;"></td>
+                        <td contenteditable="true" id="cell-3-3" style="background:#fff8e1;"></td>
+                        <td contenteditable="true" id="cell-3-4" style="background:#fff8e1;"></td>
+                        <td contenteditable="true" id="cell-3-5" style="background:#fff8e1;"></td>
+                        <td contenteditable="true" id="cell-3-6" style="background:#fff8e1;"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <button onclick="borrarTodo()" style="margin-top:20px; background:#ff595e; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer;">🗑️ Borrar toda la semana</button>
+    </div>
+</div>
 
-        function mostrarPlan(modo) {
-            const plan = planes[modo];
-            document.getElementById('mood-message').innerText = plan.mensaje;
-            document.getElementById('priority-task').innerText = plan.prioridad;
-            document.getElementById('secondary-tasks').innerHTML = plan.secundarias;
-            document.getElementById('self-care').innerText = plan.cuidado;
-            document.querySelector('.emotion-grid').style.display = 'none';
-            document.querySelector('h3').style.display = 'none';
-            document.getElementById('result-area').style.display = 'block';
+<script>
+    // --- LÓGICA DE PESTAÑAS ---
+    function switchTab(tabName) {
+        // Quitar active de todos
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        // Activar el seleccionado
+        document.getElementById('tab-' + tabName).classList.add('active');
+        // Buscar el botón correcto (truco simple)
+        const btns = document.querySelectorAll('.tab-btn');
+        if(tabName === 'mood') btns[0].classList.add('active');
+        else btns[1].classList.add('active');
+    }
+
+    // --- LÓGICA DEL ASISTENTE (MOOD) ---
+    const planes = {
+        energia: {
+            mensaje: "¡Aprovecha el impulso! Hoy es día de resolver.",
+            prioridad: "Sacar ese trámite o pendiente administrativo pesado.",
+            secundarias: "<ul><li>Responder emails pendientes.</li><li>Llamadas de gestión.</li><li>Organizar archivos.</li></ul>"
+        },
+        creativa: {
+            mensaje: "La musa está contigo. ¡A crear!",
+            prioridad: "Bloque de trabajo creativo (2 horas sin celular).",
+            secundarias: "<ul><li>Buscar inspiración/referencias.</li><li>Dibujar o escribir ideas.</li><li>Probar cosas nuevas.</li></ul>"
+        },
+        agobiada: {
+            mensaje: "Respira. Menos es más hoy.",
+            prioridad: "Solo UNA cosa urgente. Lo demás espera.",
+            secundarias: "<ul><li>Ordenar tu espacio físico.</li><li>Hacer una lista para mañana.</li><li>Delegar.</li></ul>"
+        },
+        cansada: {
+            mensaje: "Escucha a tu cuerpo. Modo ahorro de energía.",
+            prioridad: "Mantenimiento mínimo.",
+            secundarias: "<ul><li>Tareas mecánicas sencillas.</li><li>Lectura suave.</li><li>Planificar la semana.</li></ul>"
         }
-    </script>
+    };
+
+    function mostrarPlan(modo) {
+        const p = planes[modo];
+        document.getElementById('mood-message').innerText = p.mensaje;
+        document.getElementById('priority-task').innerText = p.prioridad;
+        document.getElementById('secondary-tasks').innerHTML = p.secundarias;
+        document.getElementById('result-area').style.display = 'block';
+        document.querySelector('.emotion-grid').style.display = 'none';
+    }
+
+    // --- LÓGICA DE GUARDADO (LOCALSTORAGE) ---
+    // Cargar datos al abrir
+    window.onload = function() {
+        const celdas = document.querySelectorAll('td[contenteditable="true"]');
+        celdas.forEach(celda => {
+            // Recuperar valor guardado usando el ID de la celda
+            const guardado = localStorage.getItem(celda.id);
+            if(guardado) {
+                celda.innerHTML = guardado;
+            }
+
+            // Escuchar cambios para guardar
+            celda.addEventListener('input', function() {
+                localStorage.setItem(this.id, this.innerHTML);
+                mostrarAvisoGuardado();
+            });
+        });
+    };
+
+    function mostrarAvisoGuardado() {
+        const msg = document.getElementById('save-msg');
+        msg.style.display = 'block';
+        setTimeout(() => { msg.style.display = 'none'; }, 2000);
+    }
+
+    function borrarTodo() {
+        if(confirm("¿Segura que quieres borrar toda la semana?")) {
+            const celdas = document.querySelectorAll('td[contenteditable="true"]');
+            celdas.forEach(celda => {
+                celda.innerHTML = "";
+                localStorage.removeItem(celda.id);
+            });
+        }
+    }
+</script>
+
 </body>
 </html>
