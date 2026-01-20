@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente de Cata</title>
+    <style>
+        :root {
+            --primary: #6a4c93; /* Violeta místico */
+            --secondary: #1982c4;
+            --accent: #8ac926;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background-color: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        h1 { color: var(--primary); margin-bottom: 10px; }
+        
+        p.subtitle { color: #666; font-size: 1.1em; margin-bottom: 30px; }
+
+        .emotion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+            color: white;
+        }
+
+        button:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .btn-energy { background-color: #ff595e; } 
+        .btn-creative { background-color: #ffca3a; color: #333; }
+        .btn-overwhelmed { background-color: #1982c4; } 
+        .btn-tired { background-color: #8ac926; } 
+
+        #result-area {
+            display: none;
+            margin-top: 30px;
+            text-align: left;
+            border-top: 2px dashed #eee;
+            padding-top: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .plan-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--primary);
+        }
+
+        .plan-title {
+            font-weight: bold;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+
+        .refresh-btn {
+            background-color: transparent;
+            color: #999;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>¡Hola, Cata! 👋</h1>
+        <p class="subtitle">Organicemos tu día según tu energía.</p>
+        
+        <h3>¿Cómo te sientes hoy?</h3>
+        
+        <div class="emotion-grid">
+            <button class="btn-energy" onclick="mostrarPlan('energia')">🔥 A tope / Ejecutiva</button>
+            <button class="btn-creative" onclick="mostrarPlan('creativa')">🎨 Inspirada / Creativa</button>
+            <button class="btn-overwhelmed" onclick="mostrarPlan('agobiada')">🤯 Un poco agobiada</button>
+            <button class="btn-tired" onclick="mostrarPlan('cansada')">🍃 Necesito recargar</button>
+        </div>
+
+        <div id="result-area">
+            <p id="mood-message" style="text-align: center; font-style: italic; color: #666; margin-bottom: 20px;"></p>
+
+            <div class="plan-card" style="border-left-color: #ff595e;">
+                <span class="plan-title">⭐ TU PRIORIDAD DE HOY</span>
+                <div id="priority-task"></div>
+            </div>
+
+            <div class="plan-card" style="border-left-color: #1982c4;">
+                <span class="plan-title">📋 SI QUEDA TIEMPO</span>
+                <div id="secondary-tasks"></div>
+            </div>
+
+            <div class="plan-card" style="border-left-color: #8ac926;">
+                <span class="plan-title">🧘 NOTA DE AUTOCUIDADO</span>
+                <div id="self-care"></div>
+            </div>
+
+            <button class="refresh-btn" onclick="location.reload()">🔄 Empezar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const planes = {
+            energia: {
+                mensaje: "¡Aprovechemos esa energía para sacar pendientes pesados!",
+                prioridad: "Resolver ese tema administrativo/legal pendiente.",
+                secundarias: "<ul><li>Responder correos y mensajes.</li><li>Organizar inventarios.</li><li>Hacer llamadas importantes.</li></ul>",
+                cuidado: "Recuerda hidratarte mientras trabajas."
+            },
+            creativa: {
+                mensaje: "¡La musa está aquí! Día de producción.",
+                prioridad: "Bloque creativo sin interrupciones (2 horas).",
+                secundarias: "<ul><li>Dibujar/Escribir nuevas ideas.</li><li>Buscar referencias visuales.</li><li>Probar cosas nuevas en el taller.</li></ul>",
+                cuidado: "Pon tu música favorita y bloquea el mundo exterior."
+            },
+            agobiada: {
+                mensaje: "Respira. Vamos a simplificar el día.",
+                prioridad: "Elige SOLO UNA cosa urgente y olvida el resto.",
+                secundarias: "<ul><li>Ordenar solo tu escritorio.</li><li>Delegar lo que se pueda.</li><li>Hacer lista para mañana.</li></ul>",
+                cuidado: "Sal a caminar 10 minutos y mira el cielo."
+            },
+            cansada: {
+                mensaje: "Tu cuerpo manda. Hoy vamos en modo ahorro de energía.",
+                prioridad: "Mantenimiento mínimo: solo emergencias.",
+                secundarias: "<ul><li>Tareas mecánicas y sencillas.</li><li>Leer o investigar sin presión.</li><li>Planificar la semana.</li></ul>",
+                cuidado: "Hoy se vale cerrar temprano y descansar."
+            }
+        };
+
+        function mostrarPlan(modo) {
+            const plan = planes[modo];
+            document.getElementById('mood-message').innerText = plan.mensaje;
+            document.getElementById('priority-task').innerText = plan.prioridad;
+            document.getElementById('secondary-tasks').innerHTML = plan.secundarias;
+            document.getElementById('self-care').innerText = plan.cuidado;
+            document.querySelector('.emotion-grid').style.display = 'none';
+            document.querySelector('h3').style.display = 'none';
+            document.getElementById('result-area').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
